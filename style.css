@@ -1,0 +1,28 @@
+/* Centers the canvas and keeps phones from scrolling, zooming, or selecting text
+   while playing (plan.md, section 5). */
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  overflow: hidden;          /* no page scrolling */
+  background: #222;          /* neutral page color around the game */
+}
+
+body {
+  display: flex;
+  justify-content: center;   /* center horizontally */
+  align-items: center;       /* center vertically */
+  -webkit-user-select: none; /* no text selection */
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+canvas {
+  display: block;
+  touch-action: none;        /* stops touch from scrolling or zooming the page */
+  max-width: 100%;           /* safety net so it never overflows a tiny screen */
+  max-height: 100%;
+}
