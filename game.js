@@ -1,5 +1,5 @@
 // =====================================================================
-// Flappy Bird Clone - game.js
+// Flappy Bird - game.js
 // CHECKPOINT 6 (roadmap.md, NICE-TO-HAVE): atmosphere extras.
 // Adds: slowly drifting background clouds and basic Chrome-dino-style sound
 // (short retro beeps for flap, score, and crash). Builds on checkpoint 5
