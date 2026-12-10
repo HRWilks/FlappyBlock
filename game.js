@@ -549,7 +549,7 @@ function draw() {
 
   // Score top left, best score top right
   drawText(String(score), 14, 12, 36, "left");
-  drawText("BEST " + bestScore, CONFIG.canvasWidth - 14, 18, 22, "right");
+  drawText("BEST: " + bestScore, CONFIG.canvasWidth - 14, 18, 22, "right");
 
   // Title screen text (shown at the start, and again after you restart from a game over)
   if (gameState === "title") {
