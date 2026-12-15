@@ -83,6 +83,7 @@ const CONFIG = {
 
 const BIRD_COLORS = [
   { fill: "#f7d51d", outline: "#7a5c00" },   // yellow (the original)
+  { fill: "#f7a71d", outline: "#7a4900" },
   { fill: "#e8453c", outline: "#7a1510" },   // red
   { fill: "#ff7eb6", outline: "#8a2f5c" },   // pink
   { fill: "#a46be0", outline: "#4b2a7a" },   // purple
