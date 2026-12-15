@@ -645,7 +645,7 @@ function draw() {
   // Title screen text (shown at the start, and again after you restart from a game over)
   if (gameState === "title") {
     const titleCenterX = CONFIG.canvasWidth / 2;
-    drawText("Flappy Bird", titleCenterX, 140, 48, "center");
+    drawText("Flappy Block", titleCenterX, 140, 48, "center");
     drawText("Click or press space to start", titleCenterX, 400, 20, "center");
     drawSwatches();
   }
