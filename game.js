@@ -46,6 +46,12 @@ const CONFIG = {
   maxPipeSpeed: 260,       // px/s, the pipes never go faster than this
   storageKey: "flappyBirdBestScore", // name used to save the best score in the browser
 
+  colorStorageKey: "flappyBirdColor", // name used to save the chosen bird color
+  // Color swatches on the title screen
+  swatchSize: 36,
+  swatchGap: 14,
+  swatchY: 340,
+
   // Clouds (nice-to-have): slow-drifting rectangles behind everything
   cloudCount: 5,
   cloudSpeed: 20,          // px/s base speed, much slower than the pipes
@@ -75,6 +81,14 @@ const CONFIG = {
   maxDeltaTime: 0.05       // seconds
 };
 
+const BIRD_COLORS = [
+  { fill: "#f7d51d", outline: "#7a5c00" },   // yellow (the original)
+  { fill: "#e8453c", outline: "#7a1510" },   // red
+  { fill: "#ff7eb6", outline: "#8a2f5c" },   // pink
+  { fill: "#a46be0", outline: "#4b2a7a" },   // purple
+  { fill: "#2f6fdb", outline: "#153a7a" }    // blue
+];
+
 // ---------------------------------------------------------------------
 // 2. SETUP: grab the canvas and its drawing context
 // ---------------------------------------------------------------------
@@ -101,6 +115,24 @@ function saveBestScore(value) {
     localStorage.setItem(CONFIG.storageKey, String(value));
   } catch (e) {
     // Storage unavailable: ignore, the game keeps working
+  }
+}
+
+function loadBirdColor() {
+  try {
+    const saved = parseInt(localStorage.getItem(CONFIG.colorStorageKey), 10);
+    return saved >= 0 && saved < BIRD_COLORS.length ? saved : 0;
+  } catch (e) {
+    return 0;
+  }
+}
+
+function setBirdColor(index) {
+  birdColorIndex = index;
+  try {
+    localStorage.setItem(CONFIG.colorStorageKey, String(index));
+  } catch (e) {
+    // Storage unavailable: the color still changes, it just won't be remembered
   }
 }
 
@@ -197,6 +229,8 @@ const bird = {
 let pipes = [];
 let score = 0;
 let bestScore = loadBestScore();   // best score, saved between sessions
+
+let birdColorIndex = loadBirdColor();   // which BIRD_COLORS entry is selected
 
 let readyTimer = 0;      // drives the floating motion on the title screen
 let gameOverTimer = 0;   // seconds since the crash, used for the restart delay
@@ -339,6 +373,16 @@ window.addEventListener("keydown", function (e) {
 // which avoids the double flap you can get from separate touch + click events.
 canvas.addEventListener("pointerdown", function (e) {
   e.preventDefault();
+
+  // On the title screen, tapping a swatch picks a color instead of starting the game
+  if (gameState === "title") {
+    const index = getSwatchAt(e);
+    if (index !== -1) {
+      setBirdColor(index);
+      return;   // stop here so this tap doesn't also start the game
+    }
+  }
+
   handleInput();
 });
 
@@ -454,6 +498,53 @@ function update(dt) {
 // ---------------------------------------------------------------------
 // 9. DRAW HELPERS
 // ---------------------------------------------------------------------
+// Where swatch number i sits on the canvas
+function getSwatchRect(i) {
+  const count = BIRD_COLORS.length;
+  const totalWidth = count * CONFIG.swatchSize + (count - 1) * CONFIG.swatchGap;
+  const startX = (CONFIG.canvasWidth - totalWidth) / 2;   // centers the whole row
+  return {
+    x: startX + i * (CONFIG.swatchSize + CONFIG.swatchGap),
+    y: CONFIG.swatchY,
+    size: CONFIG.swatchSize
+  };
+}
+
+// Which swatch (if any) did this tap or click land on? Returns -1 for none.
+function getSwatchAt(event) {
+  const bounds = canvas.getBoundingClientRect();
+  const x = (event.clientX - bounds.left) * (CONFIG.canvasWidth / bounds.width);
+  const y = (event.clientY - bounds.top) * (CONFIG.canvasHeight / bounds.height);
+  const pad = CONFIG.swatchGap / 2;   // a slightly bigger target is easier to tap
+
+  for (let i = 0; i < BIRD_COLORS.length; i++) {
+    const s = getSwatchRect(i);
+    if (x >= s.x - pad && x <= s.x + s.size + pad &&
+        y >= s.y - pad && y <= s.y + s.size + pad) {
+      return i;
+    }
+  }
+  return -1;
+}
+
+// Draws the row of squares, with a white ring around the selected one
+function drawSwatches() {
+  for (let i = 0; i < BIRD_COLORS.length; i++) {
+    const s = getSwatchRect(i);
+    ctx.fillStyle = BIRD_COLORS[i].fill;
+    ctx.fillRect(s.x, s.y, s.size, s.size);
+    ctx.strokeStyle = BIRD_COLORS[i].outline;
+    ctx.lineWidth = 3;
+    ctx.strokeRect(s.x + 1.5, s.y + 1.5, s.size - 3, s.size - 3);
+
+    if (i === birdColorIndex) {
+      ctx.strokeStyle = CONFIG.textColor;
+      ctx.lineWidth = 4;
+      ctx.strokeRect(s.x - 5, s.y - 5, s.size + 10, s.size + 10);
+    }
+  }
+}
+
 // Draws text with a dark outline so it's readable on any background
 function drawText(text, x, y, size, align) {
   ctx.font = "bold " + size + "px Arial, sans-serif";
@@ -540,9 +631,9 @@ function draw() {
   ctx.save();
   ctx.translate(bird.x + half, bird.y + half);
   ctx.rotate(getBirdAngle());
-  ctx.fillStyle = CONFIG.birdColor;
+  ctx.fillStyle = BIRD_COLORS[birdColorIndex].fill;
   ctx.fillRect(-half, -half, CONFIG.birdSize, CONFIG.birdSize);
-  ctx.strokeStyle = CONFIG.birdOutlineColor;
+  ctx.strokeStyle = BIRD_COLORS[birdColorIndex].outline;
   ctx.lineWidth = 3;
   ctx.strokeRect(-half + 1.5, -half + 1.5, CONFIG.birdSize - 3, CONFIG.birdSize - 3);
   ctx.restore();
@@ -556,6 +647,7 @@ function draw() {
     const titleCenterX = CONFIG.canvasWidth / 2;
     drawText("Flappy Bird", titleCenterX, 140, 48, "center");
     drawText("Click or press space to start", titleCenterX, 400, 20, "center");
+    drawSwatches();
   }
 
   // Game over screen: dim the world and show the results
